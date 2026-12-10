@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Baru</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+<body>
+<div class="app-container">
+  
+  <div class="page-header">
+    <a href="dashboard.html" class="back-btn"><i class='bx bx-chevron-left'></i></a>
+    <h2>Daftar Baru</h2>
+  </div>
+
+  <div class="content">
+    <div class="form-card">
+      <div class="input-group">
+        <label>Nama Orang Tua</label>
+        <input type="text" id="namaOrtu" placeholder="Masukkan nama lengkap" oninput="simpanFormOtomatis()">
+      </div>
+
+      <div class="input-group">
+        <label>Nama Murid</label>
+        <input type="text" id="namaMurid" placeholder="Masukkan nama murid" oninput="simpanFormOtomatis()">
+      </div>
+
+      <div class="input-group">
+        <label>Nomor WhatsApp</label>
+        <input type="tel" id="noWa" placeholder="08xx-xxxx-xxxx" oninput="simpanFormOtomatis()">
+      </div>
+
+      <div class="input-group">
+        <label>Program</label>
+        <select id="program" onchange="simpanFormOtomatis()" style="display:none;">
+          <option value="">Pilih program...</option>
+          <option value="Kelas Mandarin Dasar">Kelas Mandarin Dasar</option>
+          <option value="Kelas Online HSK 1-3">Kelas Online HSK 1-3</option>
+          <option value="Kelas Mandarin Sekolah">Kelas Mandarin Sekolah</option>
+        </select>
+
+        <div class="custom-select" id="programDropdown">
+          <button type="button" class="custom-select-trigger placeholder" id="programTrigger" onclick="toggleProgramDropdown()" aria-haspopup="listbox" aria-expanded="false">
+            <span id="programLabel">Pilih program...</span>
+            <i class='bx bx-chevron-down'></i>
+          </button>
+          <div class="custom-select-menu" role="listbox">
+            <button type="button" class="custom-select-option" data-value="Kelas Mandarin Dasar" onclick="pilihProgramDropdown('Kelas Mandarin Dasar')">
+              <span>Kelas Mandarin Dasar</span>
+              <span class="opt-sub">Rp 100.000</span>
+            </button>
+            <button type="button" class="custom-select-option" data-value="Kelas Online HSK 1-3" onclick="pilihProgramDropdown('Kelas Online HSK 1-3')">
+              <span>Kelas Online HSK 1-3</span>
+              <span class="opt-sub">Rp 120.000</span>
+            </button>
+            <button type="button" class="custom-select-option" data-value="Kelas Mandarin Sekolah" onclick="pilihProgramDropdown('Kelas Mandarin Sekolah')">
+              <span>Kelas Mandarin Sekolah</span>
+              <span class="opt-sub">Rp 90.000</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Kelas</label>
+        <div class="kelas-options">
+          <button type="button" class="kelas-btn active" onclick="pilihKelas(this, 'Privat')">Privat</button>
+          <button type="button" class="kelas-btn" onclick="pilihKelas(this, 'Grup')">Grup</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Lokasi Rumah <span class="optional">Opsional</span></label>
+        <p class="helper-text">Dipakai menghitung jarak dan biaya transport home visit.</p>
+        <div class="location-buttons">
+          <button type="button" class="btn-location" onclick="ambilLokasiSaya()">
+            <i class='bx bx-current-location'></i>
+            Lokasi Saya
+          </button>
+          <a href="pilih-lokasi.html" class="btn-location">
+            <i class='bx bx-map'></i>
+            Pilih di Peta
+          </a>
+        </div>
+        <p id="lokasiTerpilih" class="lokasi-info"></p>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-submit" onclick="kirimPesan()">
+        Lanjut ke Biaya
+        <i class='bx bx-right-arrow-alt'></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <a href="dashboard.html" class="nav-item">
+      <i class='bx bxs-home'></i>
+      <span>Home</span>
+    </a>
+    <a href="katalog.html" class="nav-item">
+      <i class='bx bx-book'></i>
+      <span>Katalog</span>
+    </a>
+    <a href="daftar.html" class="nav-item active">
+      <i class='bx bx-edit-alt'></i>
+      <span>Daftar</span>
+    </a>
+    <a href="riwayat.html" class="nav-item">
+      <i class='bx bx-history'></i>
+      <span>Riwayat</span>
+    </a>
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="../../js/firebase-config.js"></script>
+<script src="../../js/app.js"></script>
+<script>
+  window.kelasTerpilih = 'Privat';
+
+  function toggleProgramDropdown(forceState) {
+    const dd = document.getElementById('programDropdown');
+    const trigger = document.getElementById('programTrigger');
+    if (!dd || !trigger) return;
+    const willOpen = typeof forceState === 'boolean' ? forceState : !dd.classList.contains('open');
+    dd.classList.toggle('open', willOpen);
+    trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  }
+
+  function syncProgramDropdown() {
+    const select = document.getElementById('program');
+    const trigger = document.getElementById('programTrigger');
+    const label = document.getElementById('programLabel');
+    if (!select || !trigger || !label) return;
+    const val = select.value;
+
+    if (val) {
+      label.textContent = val;
+      trigger.classList.remove('placeholder');
+    } else {
+      label.textContent = 'Pilih program...';
+      trigger.classList.add('placeholder');
+    }
+
+    document.querySelectorAll('#programDropdown .custom-select-option').forEach(opt => {
+      opt.classList.toggle('selected', opt.dataset.value === val);
+    });
+  }
+
+  function pilihProgramDropdown(val) {
+    const select = document.getElementById('program');
+    if (select) {
+      select.value = val;
+      simpanFormOtomatis();
+    }
+    syncProgramDropdown();
+    toggleProgramDropdown(false);
+  }
+
+  document.addEventListener('click', function(e) {
+    const dd = document.getElementById('programDropdown');
+    if (dd && !dd.contains(e.target)) {
+      toggleProgramDropdown(false);
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') toggleProgramDropdown(false);
+  });
+
+  window.onload = async function() {
+    muatFormOtomatis();
+    syncProgramDropdown();
+    if (typeof ambilLokasiPengajarCloud === 'function') {
+      await ambilLokasiPengajarCloud();
+    }
+    const data = JSON.parse(localStorage.getItem('draftPendaftaran') || '{}');
+    if (data.lokasi && data.jarak) {
+      window.lokasiKoordinat = data.lokasi;
+      window.jarakKm = data.jarak;
+      window.biayaTransport = data.biayaTransport;
+      const lt = document.getElementById('lokasiTerpilih');
+      renderInfoLokasiTerpilih(lt, data.jarak, data.biayaTransport, data.lokasi, data.lokasiPengajar);
+    }
+  };
+</script>
+</body>
+</html>

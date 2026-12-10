@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pilih Lokasi Rumah</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+<body>
+<div class="app-container">
+
+  <div class="page-header">
+    <a href="daftar.html" class="back-btn"><i class='bx bx-chevron-left'></i></a>
+    <h2>Pilih Lokasi Rumah</h2>
+  </div>
+
+  <div class="content">
+
+    <div class="lokasi-banner">
+      <i class='bx bx-info-circle'></i>
+      <p>Pilih daerah rumahmu. Jarak &amp; biaya transport dihitung otomatis dari rumah pengajar.</p>
+    </div>
+
+    <div class="lokasi-section-label"><i class='bx bx-map'></i> Pilih Daerah</div>
+    <div class="lokasi-grid" id="lokasiGrid"></div>
+
+    <div class="lokasi-section-label"><i class='bx bx-crosshair'></i> Atau Input Koordinat Manual</div>
+    <div class="lokasi-manual">
+      <div class="lokasi-manual-row">
+        <div class="input-group">
+          <label>Latitude</label>
+          <input type="number" id="latManual" step="0.0001" placeholder="-7.5600">
+        </div>
+        <div class="input-group">
+          <label>Longitude</label>
+          <input type="number" id="lngManual" step="0.0001" placeholder="110.8190">
+        </div>
+      </div>
+      <button class="btn btn-outline" onclick="hitungManual()">
+        <i class='bx bx-calculator'></i> Hitung Jarak
+      </button>
+    </div>
+
+    <div class="lokasi-preview" id="lokasiPreview">
+      <div class="lokasi-preview-head">
+        <i class='bx bx-map-pin'></i>
+        <div>
+          <div class="lokasi-nama" id="pvNama">-</div>
+          <div class="lokasi-kord" id="pvKord">-</div>
+        </div>
+      </div>
+
+      <div class="lokasi-preview-row">
+        <span class="label"><i class='bx bx-transfer-alt'></i> Jarak (sekali jalan)</span>
+        <span class="value" id="pvJarak">-</span>
+      </div>
+      <div class="lokasi-preview-row">
+        <span class="label"><i class='bx bx-time-five'></i> Estimasi waktu</span>
+        <span class="value" id="pvWaktu">-</span>
+      </div>
+      <div class="lokasi-preview-row">
+        <span class="label"><i class='bx bx-gas-pump'></i> Bensin PP (pulang-pergi)</span>
+        <span class="value" id="pvBensin">-</span>
+      </div>
+      <div class="total-divider"></div>
+      <div class="lokasi-preview-row">
+        <span class="label"><i class='bx bx-wallet'></i> Biaya Transport</span>
+        <span class="value bensin" id="pvBiaya">-</span>
+      </div>
+
+      <div class="lokasi-warning" id="pvWarning">
+        <i class='bx bx-error-circle'></i>
+        <span>Jarak melebihi 15 km. Pengajar perlu konfirmasi ketersediaan.</span>
+      </div>
+
+      <a href="#" target="_blank" rel="noopener noreferrer" id="btnCekGmaps" class="btn btn-outline" style="margin-top: 14px; margin-bottom: 0; display: none; align-items: center; justify-content: center; gap: 8px;">
+        <i class='bx bx-map-alt'></i> Lihat Rute di Google Maps
+      </a>
+    </div>
+
+    <button class="btn btn-primary btn-submit" id="btnPakai" onclick="pakaiLokasi()" style="display:none;">
+      Gunakan Lokasi Ini <i class='bx bx-check'></i>
+    </button>
+
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="../../js/firebase-config.js"></script>
+<script src="../../js/app.js"></script>
+<script>
+  const PRESET_LOKASI = [
+    { nama: 'Laweyan',      lat: -7.5650, lng: 110.8100 },
+    { nama: 'Jebres',       lat: -7.5580, lng: 110.8340 },
+    { nama: 'Banjarsari',   lat: -7.5550, lng: 110.8280 },
+    { nama: 'Pasar Kliwon', lat: -7.5680, lng: 110.8250 },
+    { nama: 'Serengan',     lat: -7.5720, lng: 110.8230 },
+    { nama: 'Solo Baru',    lat: -7.5830, lng: 110.8250 },
+    { nama: 'Kartasura',    lat: -7.5720, lng: 110.7900 },
+    { nama: 'Colomadu',     lat: -7.5700, lng: 110.7800 },
+    { nama: 'Sukoharjo',    lat: -7.6100, lng: 110.8000 },
+    { nama: 'Baki',         lat: -7.6300, lng: 110.8100 },
+    { nama: 'Gatak',        lat: -7.5900, lng: 110.7700 },
+    { nama: 'Tawangmangu',  lat: -7.6500, lng: 111.0100 }
+  ];
+
+  const BATAS_KM = 15;
+  let lokasiAktif = null;
+
+  function renderPreset() {
+    const asal = getLokasiPengajar();
+    const grid = document.getElementById('lokasiGrid');
+    let html = '';
+    PRESET_LOKASI.forEach((item, i) => {
+      const jarak = hitungJarak(asal.lat, asal.lng, item.lat, item.lng);
+      const jauh = parseFloat(jarak) > BATAS_KM ? ' jauh' : '';
+      html += `
+        <button class="lokasi-card${jauh}" data-i="${i}" onclick="pilihPreset(${i})">
+          <div class="nama"><i class='bx bx-home'></i> ${item.nama}</div>
+          <span class="jarak-tag">${jarak} km</span>
+        </button>
+      `;
+    });
+    grid.innerHTML = html;
+  }
+
+  function pilihPreset(i) {
+    const item = PRESET_LOKASI[i];
+    lokasiAktif = { nama: item.nama, lat: item.lat, lng: item.lng };
+    document.querySelectorAll('.lokasi-card').forEach(c => c.classList.remove('selected'));
+    document.querySelector(`.lokasi-card[data-i="${i}"]`).classList.add('selected');
+    tampilkanPreview();
+  }
+
+  function hitungManual() {
+    const lat = parseFloat(document.getElementById('latManual').value);
+    const lng = parseFloat(document.getElementById('lngManual').value);
+    if (isNaN(lat) || isNaN(lng)) {
+      showToast('⚠️ Data Tidak Valid', 'Isi latitude dan longitude dengan benar.');
+      return;
+    }
+    if (lat < -8.5 || lat > -6.5 || lng < 109.5 || lng > 112) {
+      showToast('⚠️ Koordinat Aneh', 'Pastikan koordinat area Surakarta.');
+      return;
+    }
+    lokasiAktif = { nama: 'Lokasi Manual', lat, lng };
+    document.querySelectorAll('.lokasi-card').forEach(c => c.classList.remove('selected'));
+    tampilkanPreview();
+  }
+
+  function tampilkanPreview() {
+    if (!lokasiAktif) return;
+    const asal = getLokasiPengajar();
+    const jarak = parseFloat(hitungJarak(asal.lat, asal.lng, lokasiAktif.lat, lokasiAktif.lng));
+    const biaya = Math.round(jarak * BIAYA_PER_KM);
+    const bensinPP = Math.round(jarak * 2 * 1500); 
+    const waktu = Math.max(5, Math.round(jarak / 25 * 60)); 
+
+    document.getElementById('pvNama').innerText = lokasiAktif.nama;
+    document.getElementById('pvKord').innerText = lokasiAktif.lat.toFixed(4) + ', ' + lokasiAktif.lng.toFixed(4);
+    document.getElementById('pvJarak').innerText = jarak.toFixed(1) + ' km';
+    document.getElementById('pvWaktu').innerText = '± ' + waktu + ' menit';
+    document.getElementById('pvBensin').innerText = 'Rp ' + bensinPP.toLocaleString('id-ID');
+    document.getElementById('pvBiaya').innerText = 'Rp ' + biaya.toLocaleString('id-ID');
+
+    const warning = document.getElementById('pvWarning');
+    if (jarak > BATAS_KM) warning.classList.add('show');
+    else warning.classList.remove('show');
+
+    document.getElementById('lokasiPreview').classList.add('show');
+    document.getElementById('btnPakai').style.display = 'block';
+
+    const btnCekGmaps = document.getElementById('btnCekGmaps');
+    const gmapsUrl = buatUrlGoogleMaps(asal, lokasiAktif);
+    if (btnCekGmaps && gmapsUrl) {
+      btnCekGmaps.href = gmapsUrl;
+      btnCekGmaps.style.display = 'flex';
+    }
+  }
+
+  function pakaiLokasi() {
+    if (!lokasiAktif) return;
+    const asal = getLokasiPengajar();
+    const jarak = parseFloat(hitungJarak(asal.lat, asal.lng, lokasiAktif.lat, lokasiAktif.lng));
+    const biaya = Math.round(jarak * BIAYA_PER_KM);
+
+    const data = JSON.parse(localStorage.getItem('draftPendaftaran') || '{}');
+    data.lokasi = { lat: lokasiAktif.lat, lng: lokasiAktif.lng };
+    data.lokasiPengajar = asal;
+    data.jarak = jarak.toFixed(1);
+    data.biayaTransport = biaya;
+    localStorage.setItem('draftPendaftaran', JSON.stringify(data));
+
+    showToast('✅ Lokasi Tersimpan', 'Jarak ' + jarak.toFixed(1) + ' km · Transport Rp ' + biaya.toLocaleString('id-ID'));
+    setTimeout(() => window.location.href = 'daftar.html', 1200);
+  }
+
+  window.onload = async function() {
+    renderPreset();
+    if (typeof ambilLokasiPengajarCloud === 'function') {
+      await ambilLokasiPengajarCloud();
+      renderPreset();
+      if (lokasiAktif) tampilkanPreview();
+    }
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Setujui Biaya</title>
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+<div class="app-container">
+  
+  <!-- Header Gradient -->
+  <div class="page-header">
+    <a href="daftar.html" class="back-btn"><i class='bx bx-chevron-left'></i></a>
+    <h2>Setujui Biaya Les</h2>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress-wrapper">
+    <div class="steps">
+      <div class="step completed"><div class="step-circle">1</div><span class="step-label">Daftar</span></div>
+      <div class="step active"><div class="step-circle">2</div><span class="step-label">Harga</span></div>
+      <div class="step"><div class="step-circle">3</div><span class="step-label">Jadwal</span></div>
+      <div class="step"><div class="step-circle">4</div><span class="step-label">Cek</span></div>
+      <div class="step"><div class="step-circle">5</div><span class="step-label">Selesai</span></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="card">
+      <p id="infoProgram" style="font-size:13px; color:var(--text-muted); margin-bottom:8px;">Memuat data...</p>
+      <h3 id="hargaProgram" style="font-size:28px; font-weight:700; margin-bottom:4px;">Rp 0</h3>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:20px;">per pertemuan (Biaya Les)</p>
+      
+      <div id="biayaTransportBox" style="background:var(--bg-body); padding:12px; border-radius:8px; font-size:13px; margin-bottom:16px; display:none;">
+        <i class='bx bx-car'></i> <strong>Biaya Transport:</strong> Rp <span id="biayaTransport">0</span> (<span id="jarakKm">0</span> km)
+      </div>
+      
+      <div id="totalBiayaBox" style="background:var(--primary-light); padding:12px; border-radius:8px; font-size:14px; font-weight:700; color:var(--primary); display:none;">
+        <i class='bx bx-wallet'></i> Total per pertemuan: Rp <span id="totalBiaya">0</span>
+      </div>
+      
+      <p class="helper-text" style="margin-top:16px;">Kalau setuju, langkah berikutnya memilih metode belajar dan jadwal.</p>
+    </div>
+    <a href="jadwal.html" class="btn btn-primary" style="text-align:center;">Setuju, Pilih Jadwal</a>
+    <a href="dashboard.html" class="btn btn-outline" style="text-align:center;">Tidak Setuju</a>
+  </div>
+</div>
+
+<script src="../../js/app.js"></script>
+<script>
+  window.onload = function() {
+    const data = JSON.parse(localStorage.getItem('draftPendaftaran') || '{}');
+    document.getElementById('infoProgram').innerText = `Untuk ${data.namaMurid || 'Murid'} · ${data.program || 'Program'}, ${data.kelas || 'Privat'}`;
+    const hargaProgram = getHargaProgram(data.program);
+    document.getElementById('hargaProgram').innerText = 'Rp ' + hargaProgram.toLocaleString('id-ID');
+    
+    if (data.jarak && data.biayaTransport) {
+      document.getElementById('biayaTransportBox').style.display = 'block';
+      document.getElementById('biayaTransport').innerText = data.biayaTransport.toLocaleString('id-ID');
+      document.getElementById('jarakKm').innerText = data.jarak;
+      const total = hargaProgram + data.biayaTransport;
+      document.getElementById('totalBiayaBox').style.display = 'block';
+      document.getElementById('totalBiaya').innerText = total.toLocaleString('id-ID');
+    } else {
+      document.getElementById('totalBiayaBox').style.display = 'block';
+      document.getElementById('totalBiaya').innerText = hargaProgram.toLocaleString('id-ID');
+    }
+  };
+</script>
+</body>
+</html>

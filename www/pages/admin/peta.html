@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peta Jarak</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+<body>
+<div class="app-container">
+
+  <div class="page-header">
+    <a href="dashboard.html" class="back-btn"><i class='bx bx-chevron-left'></i></a>
+    <h2 id="pageTitle">Peta Jarak</h2>
+  </div>
+
+  <div class="content">
+
+    <div class="card peta-card">
+      <svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
+        <line x1="0" y1="80" x2="400" y2="80" stroke="#D7E8D3" stroke-width="1" stroke-dasharray="4 4"/>
+        <line x1="0" y1="140" x2="400" y2="140" stroke="#D7E8D3" stroke-width="1" stroke-dasharray="4 4"/>
+        <line x1="120" y1="0" x2="120" y2="220" stroke="#D7E8D3" stroke-width="1" stroke-dasharray="4 4"/>
+        <line x1="280" y1="0" x2="280" y2="220" stroke="#D7E8D3" stroke-width="1" stroke-dasharray="4 4"/>
+        
+        <line x1="100" y1="70" x2="300" y2="150" stroke="#2D5F4F" stroke-width="2.5" stroke-dasharray="6 4"/>
+        
+        <circle cx="100" cy="70" r="18" fill="#2D5F4F" opacity="0.15"/>
+        <circle cx="100" cy="70" r="10" fill="#2D5F4F"/>
+        <circle cx="100" cy="70" r="4" fill="white"/>
+        <text x="100" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#2D5F4F">Pengajar</text>
+        
+        <circle cx="300" cy="150" r="18" fill="#F4A261" opacity="0.15"/>
+        <circle cx="300" cy="150" r="10" fill="#F4A261"/>
+        <circle cx="300" cy="150" r="4" fill="white"/>
+        <text x="300" y="185" text-anchor="middle" font-size="12" font-weight="700" fill="#C86A2E" id="pinMurid">Murid</text>
+        
+        <rect x="170" y="95" width="60" height="24" rx="12" fill="white" stroke="#2D5F4F" stroke-width="1.5"/>
+        <text x="200" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#2D5F4F" id="labelJarak">-</text>
+      </svg>
+    </div>
+
+    <p class="helper-text peta-note">
+      <i class='bx bx-info-circle'></i> Ilustrasi. Jarak garis lurus, bukan jarak lewat jalan.
+    </p>
+
+    <div class="card">
+      <div class="summary-row">
+        <span class="summary-label"><i class='bx bx-map'></i> Jarak</span>
+        <span class="summary-value" id="infoJarak">-</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label"><i class='bx bx-shield-quarter'></i> Batas maksimal</span>
+        <span class="summary-value" id="infoBatas" style="color: var(--success);">15 km</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label"><i class='bx bx-car'></i> Transport</span>
+        <span class="summary-value" id="infoTransport">Rp 0</span>
+      </div>
+    </div>
+
+    <a href="#" target="_blank" rel="noopener noreferrer" id="btnBukaGmaps" class="btn btn-outline" style="display:none; align-items:center; justify-content:center; gap:8px;">
+      <i class='bx bx-map-alt'></i> Buka Rute di Google Maps
+    </a>
+
+    <button class="btn btn-primary" id="btnKembali" onclick="kembaliKeUsulan()">
+      <i class='bx bx-left-arrow-alt'></i> Kembali ke Dashboard
+    </button>
+
+  </div>
+
+  <div class="bottom-nav">
+    <a href="dashboard.html" class="nav-item">
+      <i class='bx bxs-home'></i>
+      <span>Home</span>
+    </a>
+    <a href="jadwal-pengajar.html" class="nav-item">
+      <i class='bx bx-calendar'></i>
+      <span>Jadwal</span>
+    </a>
+    <a href="peta.html" class="nav-item active">
+      <i class='bx bx-map'></i>
+      <span>Peta</span>
+    </a>
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="../../js/firebase-config.js"></script>
+<script src="../../js/app.js"></script>
+<script>
+  function tampilkanPetaItem(item) {
+    const btnGmaps = document.getElementById('btnBukaGmaps');
+    if (!item) {
+      document.getElementById('pageTitle').innerText = 'Peta Jarak';
+      document.getElementById('pinMurid').textContent = 'Belum dipilih';
+      document.getElementById('labelJarak').textContent = '-';
+      document.getElementById('infoJarak').textContent = 'Pilih pendaftaran dari Home';
+      document.getElementById('infoBatas').textContent = '15 km';
+      document.getElementById('infoTransport').textContent = '-';
+      if (btnGmaps) btnGmaps.style.display = 'none';
+      return;
+    }
+
+    const namaMurid = item.namaMurid || 'Murid';
+    const jarakNum = parseFloat(item.jarak || 0);
+    const jarakText = jarakNum > 0 ? jarakNum.toFixed(1) : '0';
+    const transport = item.biayaTransport || Math.round(jarakNum * BIAYA_PER_KM);
+
+    document.getElementById('pageTitle').innerText = 'Jarak ke rumah ' + namaMurid;
+    document.getElementById('pinMurid').textContent = namaMurid;
+    document.getElementById('labelJarak').textContent = jarakText + ' km';
+    document.getElementById('infoJarak').textContent = jarakText + ' km';
+    document.getElementById('infoTransport').textContent = 'Rp ' + transport.toLocaleString('id-ID');
+
+    const infoBatas = document.getElementById('infoBatas');
+    if (jarakNum > 15) {
+      infoBatas.textContent = 'Melebihi 15 km!';
+      infoBatas.style.color = '#B91C1C';
+    } else {
+      infoBatas.textContent = '15 km, aman';
+      infoBatas.style.color = 'var(--success)';
+    }
+
+    if (btnGmaps) {
+      const asal = item.lokasiPengajar || getLokasiPengajar();
+      const gmapsUrl = buatUrlGoogleMaps(asal, item.lokasi);
+      if (gmapsUrl) {
+        btnGmaps.href = gmapsUrl;
+        btnGmaps.style.display = 'flex';
+      } else {
+        btnGmaps.style.display = 'none';
+      }
+    }
+  }
+
+  function kembaliKeUsulan() {
+    if (window.pendaftaranId) {
+      window.location.href = 'cek-usulan.html?id=' + encodeURIComponent(window.pendaftaranId);
+    } else {
+      window.location.href = 'dashboard.html';
+    }
+  }
+
+  window.onload = function() {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+
+    if (id) {
+      window.pendaftaranId = id;
+      document.getElementById('btnKembali').innerHTML = "<i class='bx bx-left-arrow-alt'></i> Kembali ke Cek Usulan";
+      ambilSatuPendaftaran(id, (item) => {
+        tampilkanPetaItem(item);
+      });
+    } else {
+      ambilSemuaPendaftaran((data) => {
+        const homeVisit = (data || []).find(item => item.metode === 'Home visit' && item.jarak);
+        if (homeVisit) {
+          window.pendaftaranId = homeVisit.id || homeVisit.lokalId;
+          document.getElementById('btnKembali').innerHTML = "<i class='bx bx-left-arrow-alt'></i> Cek Usulan Murid Ini";
+          tampilkanPetaItem(homeVisit);
+        } else {
+          tampilkanPetaItem(null);
+        }
+      });
+    }
+  };
+</script>
+</body>
+</html>

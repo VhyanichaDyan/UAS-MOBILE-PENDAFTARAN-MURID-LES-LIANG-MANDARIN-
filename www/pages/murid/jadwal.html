@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pilih Jadwal</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+<body>
+<div class="app-container">
+
+  <div class="page-header">
+    <a href="biaya.html" class="back-btn"><i class='bx bx-chevron-left'></i></a>
+    <h2>Pilih Metode & Jadwal</h2>
+  </div>
+
+  <div class="progress-wrapper">
+    <div class="steps">
+      <div class="step completed"><div class="step-circle">1</div><span class="step-label">Daftar</span></div>
+      <div class="step completed"><div class="step-circle">2</div><span class="step-label">Harga</span></div>
+      <div class="step active"><div class="step-circle">3</div><span class="step-label">Jadwal</span></div>
+      <div class="step"><div class="step-circle">4</div><span class="step-label">Cek</span></div>
+      <div class="step"><div class="step-circle">5</div><span class="step-label">Selesai</span></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="form-card">
+      <div class="input-group">
+        <label>Metode Belajar</label>
+        <div class="selection-box active" onclick="selectOption(this)" data-metode="Home visit">
+          <h4><i class='bx bx-home-alt'></i> Home Visit</h4>
+          <p>Pengajar datang ke rumah. Ada biaya transport.</p>
+        </div>
+        <div class="selection-box" onclick="selectOption(this)" data-metode="Online">
+          <h4><i class='bx bx-laptop'></i> Online</h4>
+          <p>Belajar dari rumah lewat video. Tanpa biaya transport.</p>
+        </div>
+      </div>
+
+      <!-- Jadwal Tersedia Pengajar -->
+      <div class="jadwal-section">
+        <div class="jadwal-section-title">
+          <i class='bx bx-time-five'></i>
+          Jadwal Tersedia Pengajar
+        </div>
+        <div class="jadwal-chips" id="jadwalChips">
+          <div class="jadwal-chip" onclick="pilihJadwal(this, 'Senin 16:00')">
+            <i class='bx bx-calendar'></i> Senin 16:00
+          </div>
+          <div class="jadwal-chip" onclick="pilihJadwal(this, 'Rabu 16:00')">
+            <i class='bx bx-calendar'></i> Rabu 16:00
+          </div>
+          <div class="jadwal-chip" onclick="pilihJadwal(this, 'Sabtu 10:00')">
+            <i class='bx bx-calendar'></i> Sabtu 10:00
+          </div>
+          <div class="jadwal-chip" onclick="pilihJadwal(this, 'Sabtu 14:00')">
+            <i class='bx bx-calendar'></i> Sabtu 14:00
+          </div>
+        </div>
+      </div>
+
+      <div class="jadwal-divider">atau usulkan jadwal lain</div>
+
+      <!-- Input Usulan Jadwal -->
+      <div class="input-group">
+        <label>Usulan Jadwal <span class="optional">Opsional</span></label>
+        <input type="text" id="jadwal" placeholder="Contoh: Jumat 18.00">
+        <p class="helper-text">Kosongkan jika memilih jadwal di atas atau ingin diskusikan nanti.</p>
+      </div>
+    </div>
+
+    <!-- Rincian Harga -->
+    <div class="total-card">
+      <div class="total-row">
+        <span>Biaya Les</span>
+        <span id="rincianLes">Rp 100.000</span>
+      </div>
+      <div class="total-row" id="rowTransport">
+        <span id="labelTransport">Transport (0 km)</span>
+        <span id="rincianTransport">Rp 0</span>
+      </div>
+      <div class="total-divider"></div>
+      <div class="total-row total-final">
+        <span>Total per Pertemuan</span>
+        <span id="totalBiayaText">Rp 100.000</span>
+      </div>
+    </div>
+
+    <!-- Tombol Kirim -->
+    <button class="btn btn-primary" onclick="simpanPendaftaran()">
+      Kirim Usulan
+      <i class='bx bx-right-arrow-alt'></i>
+    </button>
+    <button class="btn-skip" onclick="kirimTanpaJadwal()">
+      Lewati, Kirim Tanpa Jadwal
+    </button>
+  </div>
+
+  <div class="bottom-nav">
+    <a href="dashboard.html" class="nav-item">
+      <i class='bx bxs-home'></i>
+      <span>Home</span>
+    </a>
+    <a href="katalog.html" class="nav-item">
+      <i class='bx bx-book'></i>
+      <span>Katalog</span>
+    </a>
+    <a href="daftar.html" class="nav-item active">
+      <i class='bx bx-edit-alt'></i>
+      <span>Daftar</span>
+    </a>
+    <a href="riwayat.html" class="nav-item">
+      <i class='bx bx-history'></i>
+      <span>Riwayat</span>
+    </a>
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="../../js/firebase-config.js"></script>
+<script src="../../js/app.js"></script>
+<script>
+  window.onload = function() { updateTotalBiaya(); };
+
+  function pilihJadwal(el, jadwal) {
+    document.querySelectorAll('.jadwal-chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('jadwal').value = jadwal;
+  }
+
+  function kirimTanpaJadwal() {
+    simpanPendaftaran(true);
+  }
+</script>
+</body>
+</html>

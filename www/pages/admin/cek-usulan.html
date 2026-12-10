@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Pendaftaran</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+<body>
+<div class="app-container">
+
+  <div class="page-header">
+    <a href="dashboard.html" class="back-btn"><i class='bx bx-chevron-left'></i></a>
+    <h2>Detail Pendaftaran</h2>
+  </div>
+
+  <div class="content">
+
+    <div class="card">
+      <div class="status-hero-head">
+        <div class="status-hero-avatar" id="detailAvatar">C</div>
+        <div class="status-hero-name">
+          <div class="small">PENDAFTARAN DARI</div>
+          <h3 id="detailNamaMurid">Murid</h3>
+        </div>
+        <span class="badge badge-success" id="detailStatus">Menunggu</span>
+      </div>
+
+      <div class="summary-row">
+        <span class="summary-label"><i class='bx bx-user'></i> Nama Orang Tua</span>
+        <span class="summary-value" id="detailNamaOrtu">-</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label"><i class='bx bx-phone'></i> WhatsApp</span>
+        <span class="summary-value" id="detailNoWa">-</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label"><i class='bx bx-book-open'></i> Program</span>
+        <span class="summary-value" id="detailProgram">-</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label"><i class='bx bx-group'></i> Kelas</span>
+        <span class="summary-value" id="detailKelas">-</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label"><i class='bx bx-home-alt'></i> Metode</span>
+        <span class="summary-value" id="detailMetode">-</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label"><i class='bx bx-time-five'></i> Jadwal</span>
+        <span class="summary-value" id="detailJadwal">-</span>
+      </div>
+      <div class="summary-row" id="detailRowJarak">
+        <span class="summary-label"><i class='bx bx-map-pin'></i> Jarak Rumah</span>
+        <span class="summary-value" id="detailJarak">-</span>
+      </div>
+      <div class="summary-row" id="detailRowTransport">
+        <span class="summary-label"><i class='bx bx-car'></i> Biaya Transport</span>
+        <span class="summary-value" id="detailTransport">-</span>
+      </div>
+    </div>
+
+    <div class="total-card" id="totalCard">
+      <div class="total-row">
+        <span>Biaya Les</span>
+        <span id="detailRincianLes">Rp 0</span>
+      </div>
+      <div class="total-row" id="detailRowTransportTotal">
+        <span>Transport</span>
+        <span id="detailRincianTransport">Rp 0</span>
+      </div>
+      <div class="total-divider"></div>
+      <div class="total-row total-final">
+        <span>Total per Pertemuan</span>
+        <span id="detailTotal">Rp 0</span>
+      </div>
+    </div>
+
+    <a href="#" id="btnLihatPeta" class="btn btn-outline" style="text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px;">
+      <i class='bx bx-map'></i> Lihat Peta Jarak
+    </a>
+
+    <button class="btn btn-primary" onclick="terimaPendaftaran()" id="btnTerima">
+      <i class='bx bx-check'></i> Terima Pendaftaran
+    </button>
+
+    <button class="btn btn-outline" onclick="tolakPendaftaran()" id="btnTolak" style="color: var(--primary);">
+      <i class='bx bx-x'></i> Tolak Pendaftaran
+    </button>
+
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="../../js/firebase-config.js"></script>
+<script src="../../js/app.js"></script>
+<script>
+  let currentId = null;
+
+  function renderDetail(item) {
+    if (!item) {
+      showToast('⚠️ Data Tidak Ditemukan', 'Usulan pendaftaran tidak tersedia.');
+      setTimeout(() => window.location.href = 'dashboard.html', 1200);
+      return;
+    }
+
+    document.getElementById('detailAvatar').innerText = (item.namaMurid || 'M')[0].toUpperCase();
+    document.getElementById('detailNamaMurid').innerText = item.namaMurid || 'Murid';
+    document.getElementById('detailNamaOrtu').innerText = item.namaOrtu || '-';
+    document.getElementById('detailNoWa').innerText = item.noWa || '-';
+    document.getElementById('detailProgram').innerText = item.program || '-';
+    document.getElementById('detailKelas').innerText = item.kelas || 'Privat';
+    document.getElementById('detailMetode').innerText = item.metode || '-';
+    document.getElementById('detailJadwal').innerText = item.jadwal || '-';
+
+    const statusText = item.status || 'Menunggu Konfirmasi';
+    const statusBadge = document.getElementById('detailStatus');
+    statusBadge.innerText = statusText;
+    statusBadge.className = 'badge ' + getStatusBadgeClass(statusText);
+
+    const isHomeVisit = item.metode === 'Home visit';
+    const rowJarak = document.getElementById('detailRowJarak');
+    const rowTransport = document.getElementById('detailRowTransport');
+    const rowTransportTotal = document.getElementById('detailRowTransportTotal');
+    const btnPeta = document.getElementById('btnLihatPeta');
+
+    if (btnPeta) {
+      if (isHomeVisit && item.jarak) {
+        btnPeta.style.display = 'flex';
+        btnPeta.href = 'peta.html?id=' + encodeURIComponent(currentId);
+      } else {
+        btnPeta.style.display = 'none';
+      }
+    }
+
+    let transport = 0;
+    if (isHomeVisit && item.jarak) {
+      transport = item.biayaTransport || 0;
+      rowJarak.style.display = 'flex';
+      rowTransport.style.display = 'flex';
+      rowTransportTotal.style.display = 'flex';
+      document.getElementById('detailJarak').innerText = item.jarak + ' km';
+      document.getElementById('detailTransport').innerText = 'Rp ' + transport.toLocaleString('id-ID');
+      document.getElementById('detailRincianTransport').innerText = 'Rp ' + transport.toLocaleString('id-ID');
+    } else {
+      rowJarak.style.display = 'none';
+      rowTransport.style.display = 'none';
+      rowTransportTotal.style.display = 'none';
+    }
+
+    const hargaLes = item.hargaProgram || getHargaProgram(item.program);
+    const total = hargaLes + transport;
+
+    document.getElementById('detailRincianLes').innerText = 'Rp ' + hargaLes.toLocaleString('id-ID');
+    document.getElementById('detailTotal').innerText = 'Rp ' + total.toLocaleString('id-ID');
+
+    if (statusText === 'Diterima' || statusText === 'Ditolak' || statusText === 'Selesai') {
+      document.getElementById('btnTerima').style.display = 'none';
+      document.getElementById('btnTolak').style.display = 'none';
+    }
+  }
+
+  window.onload = function() {
+    const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    if (user.role !== 'pengajar') {
+      window.location.href = '../login-admin.html';
+      return;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+
+    if (!id) {
+      window.location.href = 'dashboard.html';
+      return;
+    }
+
+    currentId = id;
+    ambilSatuPendaftaran(currentId, (item) => {
+      renderDetail(item);
+    });
+  };
+
+  async function terimaPendaftaran() {
+    if (!currentId) return;
+    document.getElementById('btnTerima').disabled = true;
+    const ok = await updateStatusPendaftaran(currentId, 'Diterima');
+    if (ok) {
+      showToast('✅ Pendaftaran Diterima', 'Status diperbarui untuk murid.');
+      setTimeout(() => window.location.href = 'dashboard.html', 1200);
+    } else {
+      document.getElementById('btnTerima').disabled = false;
+      showToast('❌ Gagal Memperbarui', 'Periksa koneksi internet dan coba lagi.');
+    }
+  }
+
+  async function tolakPendaftaran() {
+    if (!currentId) return;
+    if (!confirm('Yakin ingin menolak pendaftaran ini?')) return;
+
+    document.getElementById('btnTolak').disabled = true;
+    const ok = await updateStatusPendaftaran(currentId, 'Ditolak');
+    if (ok) {
+      showToast('❌ Pendaftaran Ditolak', 'Status diperbarui untuk murid.');
+      setTimeout(() => window.location.href = 'dashboard.html', 1200);
+    } else {
+      document.getElementById('btnTolak').disabled = false;
+      showToast('❌ Gagal Memperbarui', 'Periksa koneksi internet dan coba lagi.');
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Pengajar</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+<body class="admin-page">
+<div class="app-container">
+
+  <div class="dashboard-header">
+    <h1>Dashboard Pengajar</h1>
+    <div class="header-actions">
+      <div class="user-avatar" id="userAvatar">BL</div>
+      <button class="logout-icon-btn" onclick="doLogout()" title="Logout">
+        <i class='bx bx-log-out'></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="motivation-card">
+    <div class="motivation-icon">👨‍🏫</div>
+    <div class="motivation-content">
+      <p class="motivation-zh">你好，老师！</p>
+      <p class="motivation-id">Nihao, Laoshi! Selamat mengajar hari ini.</p>
+    </div>
+  </div>
+
+  <div class="hero-card">
+    <div class="label">RINGKASAN PENDAFTARAN</div>
+    <div class="stats-row">
+      <div class="stat-item">
+        <div class="stat-num" id="statMenunggu">0</div>
+        <div class="stat-label">Menunggu</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="statDiterima">0</div>
+        <div class="stat-label">Diterima</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">Total</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <h3>Pendaftaran Masuk</h3>
+  </div>
+
+  <div class="filter-tabs">
+    <div class="filter-tab active" onclick="filterPendaftaran('semua', this)">Semua</div>
+    <div class="filter-tab" onclick="filterPendaftaran('Menunggu Konfirmasi', this)">Menunggu</div>
+    <div class="filter-tab" onclick="filterPendaftaran('Diterima', this)">Diterima</div>
+    <div class="filter-tab" onclick="filterPendaftaran('Ditolak', this)">Ditolak</div>
+  </div>
+
+  <div class="course-list" id="listPendaftaran"></div>
+
+  <div class="bottom-nav">
+    <a href="dashboard.html" class="nav-item active">
+      <i class='bx bxs-home'></i>
+      <span>Home</span>
+    </a>
+    <a href="jadwal-pengajar.html" class="nav-item">
+      <i class='bx bx-calendar'></i>
+      <span>Jadwal</span>
+    </a>
+    <a href="peta.html" class="nav-item">
+      <i class='bx bx-map'></i>
+      <span>Peta</span>
+    </a>
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="../../js/firebase-config.js"></script>
+<script src="../../js/app.js"></script>
+<script>
+  let filterAktif = 'semua';
+  let semuaPendaftaran = [];
+
+  window.onload = function() {
+    const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    if (user.role !== 'pengajar') {
+      showToast('⚠️ Akses Ditolak', 'Halaman ini hanya untuk pengajar.');
+      setTimeout(() => window.location.href = '../login-admin.html', 1500);
+      return;
+    }
+    const avatar = document.getElementById('userAvatar');
+    if (user.nama) {
+      avatar.innerText = user.nama.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+    }
+
+    if (typeof ambilSemuaPendaftaran === 'function') {
+      ambilSemuaPendaftaran((data) => {
+        semuaPendaftaran = data || [];
+        renderPendaftaran();
+      });
+    } else {
+      semuaPendaftaran = JSON.parse(localStorage.getItem('riwayatPendaftaran') || '[]').slice().reverse();
+      renderPendaftaran();
+    }
+  };
+
+  function renderPendaftaran() {
+    const container = document.getElementById('listPendaftaran');
+
+    const menunggu = semuaPendaftaran.filter(r => r.status === 'Menunggu Konfirmasi').length;
+    const diterima = semuaPendaftaran.filter(r => r.status === 'Diterima').length;
+    document.getElementById('statMenunggu').innerText = menunggu;
+    document.getElementById('statDiterima').innerText = diterima;
+    document.getElementById('statTotal').innerText = semuaPendaftaran.length;
+
+    const filtered = filterAktif === 'semua'
+      ? semuaPendaftaran
+      : semuaPendaftaran.filter(r => r.status === filterAktif);
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <i class='bx bx-inbox'></i>
+          <h3>Tidak Ada Pendaftaran</h3>
+          <p>Belum ada pendaftaran${filterAktif !== 'semua' ? ' dengan status "' + escapeHtml(filterAktif) + '"' : ''}.</p>
+        </div>
+      `;
+      return;
+    }
+
+    let html = '';
+    filtered.forEach((item, idx) => {
+      const icon = getProgramIcon(item.program);
+      const statusText = item.status || 'Menunggu Konfirmasi';
+      const badgeClass = getStatusBadgeClass(statusText);
+      const itemId = item.id || item.lokalId || idx;
+
+      html += `
+        <div class="course-item" onclick="window.location.href='cek-usulan.html?id=${encodeURIComponent(itemId)}'">
+          <div class="course-icon"><i class='bx ${icon}'></i></div>
+          <div class="course-info">
+            <h4>${escapeHtml(item.namaMurid || 'Murid')}</h4>
+            <p>${escapeHtml(item.program || '-')} · ${escapeHtml(item.metode || '-')}</p>
+            <div class="course-meta">
+              <span>${escapeHtml(item.jadwal || '-')}</span>
+              <span class="badge ${badgeClass}">${escapeHtml(statusText)}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+    container.innerHTML = html;
+  }
+
+  function filterPendaftaran(status, el) {
+    filterAktif = status;
+    document.querySelectorAll('.filter-tab').forEach(tab => tab.classList.remove('active'));
+    el.classList.add('active');
+    renderPendaftaran();
+  }
+
+  async function doLogout() {
+    showToast('👋 Sampai Jumpa!', 'Anda telah keluar dari akun.', 2000);
+    if (typeof logoutUserAuth === 'function') {
+      await logoutUserAuth();
+    } else {
+      localStorage.removeItem('currentUser');
+    }
+    setTimeout(() => window.location.href = '../login-admin.html', 1000);
+  }
+</script>
+</body>
+</html>

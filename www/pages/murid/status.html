@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Usulan Terkirim</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+<body>
+<div class="app-container">
+
+  <div class="page-header">
+    <a href="dashboard.html" class="back-btn"><i class='bx bx-chevron-left'></i></a>
+    <h2>Usulan Terkirim</h2>
+  </div>
+
+  <div class="progress-wrapper">
+    <div class="steps">
+      <div class="step completed"><div class="step-circle">1</div><span class="step-label">Daftar</span></div>
+      <div class="step completed"><div class="step-circle">2</div><span class="step-label">Harga</span></div>
+      <div class="step completed"><div class="step-circle">3</div><span class="step-label">Jadwal</span></div>
+      <div class="step active"><div class="step-circle">4</div><span class="step-label">Cek</span></div>
+      <div class="step"><div class="step-circle">5</div><span class="step-label">Selesai</span></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- Ringkasan Pendaftaran -->
+    <div class="status-hero">
+      <div class="status-hero-head">
+        <div class="status-hero-avatar"><i class='bx bx-user'></i></div>
+        <div class="status-hero-name">
+          <div class="small">Pendaftaran untuk</div>
+          <h3 id="stNamaMurid">Murid</h3>
+        </div>
+        <span class="badge badge-warning" id="stStatus">Menunggu Konfirmasi</span>
+      </div>
+
+      <div class="summary-row">
+        <span class="summary-label"><i class='bx bx-book-open'></i> Program</span>
+        <span class="summary-value" id="stProgram">-</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label"><i class='bx bx-group'></i> Kelas</span>
+        <span class="summary-value" id="stKelas">-</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label"><i class='bx bx-home-alt'></i> Metode</span>
+        <span class="summary-value" id="stMetode">-</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label"><i class='bx bx-time-five'></i> Jadwal</span>
+        <span class="summary-value" id="stJadwal">-</span>
+      </div>
+      <div class="summary-row" id="stRowJarak">
+        <span class="summary-label"><i class='bx bx-map'></i> Jarak rumah</span>
+        <span class="summary-value" id="stJarak">-</span>
+      </div>
+      <div class="summary-row" id="stRowTransport">
+        <span class="summary-label"><i class='bx bx-car'></i> Biaya transport</span>
+        <span class="summary-value" id="stTransport">-</span>
+      </div>
+    </div>
+
+    <!-- Rincian Biaya -->
+    <div class="total-card">
+      <div class="total-row">
+        <span>Biaya Les</span>
+        <span id="stRincianLes">Rp 0</span>
+      </div>
+      <div class="total-row" id="stRowTransportTotal">
+        <span>Transport</span>
+        <span id="stRincianTransport">Rp 0</span>
+      </div>
+      <div class="total-divider"></div>
+      <div class="total-row total-final">
+        <span>Total per Pertemuan</span>
+        <span id="stTotal">Rp 0</span>
+      </div>
+    </div>
+
+    <!-- Pelacakan Status -->
+    <div class="status-tracker">
+      <h4>Status Pengecekan</h4>
+      <div class="tracker-steps" id="trackerSteps">
+        <div class="tracker-step done" id="stepTerkirim">
+          <div class="tracker-dot"><i class='bx bx-check'></i></div>
+          <span class="tracker-text">Terkirim</span>
+        </div>
+        <div class="tracker-step current" id="stepVerifikasi">
+          <div class="tracker-dot"><i class='bx bx-loader-circle'></i></div>
+          <span class="tracker-text">Diverifikasi<br>Admin</span>
+        </div>
+        <div class="tracker-step" id="stepKonfirmasi">
+          <div class="tracker-dot"><i class='bx bx-envelope'></i></div>
+          <span class="tracker-text">Konfirmasi<br>via WhatsApp</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div class="card" id="statusInfoBox" style="background:#E8F5E9; border-color:#A8C5A0;">
+      <p id="statusInfoText" style="font-size:13px; color:#1E4D3B; margin:0; display:flex; gap:8px; align-items:flex-start;">
+        <i class='bx bx-info-circle' style="font-size:18px; flex-shrink:0; margin-top:1px;"></i>
+        Admin akan mengecek ketersediaan jadwal pengajar dan jarak rumahmu. Kabar dikirim lewat WhatsApp setelah selesai.
+      </p>
+    </div>
+
+    <button class="btn btn-primary" onclick="window.location.href='dashboard.html'">
+      Kembali ke Dashboard
+      <i class='bx bx-right-arrow-alt'></i>
+    </button>
+    <button class="btn-skip" onclick="window.location.href='riwayat.html'">
+      Lihat Riwayat Pendaftaran
+    </button>
+
+  </div>
+
+  <div class="bottom-nav">
+    <a href="dashboard.html" class="nav-item">
+      <i class='bx bxs-home'></i>
+      <span>Home</span>
+    </a>
+    <a href="katalog.html" class="nav-item">
+      <i class='bx bx-book'></i>
+      <span>Katalog</span>
+    </a>
+    <a href="daftar.html" class="nav-item">
+      <i class='bx bx-edit-alt'></i>
+      <span>Daftar</span>
+    </a>
+    <a href="riwayat.html" class="nav-item">
+      <i class='bx bx-history'></i>
+      <span>Riwayat</span>
+    </a>
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="../../js/firebase-config.js"></script>
+<script src="../../js/app.js"></script>
+<script>
+  function renderStatusItem(item) {
+    if (!item) {
+      window.location.href = 'dashboard.html';
+      return;
+    }
+
+    document.getElementById('stNamaMurid').innerText = item.namaMurid || 'Murid';
+    document.getElementById('stProgram').innerText = item.program || '-';
+    document.getElementById('stKelas').innerText = item.kelas || 'Privat';
+    document.getElementById('stMetode').innerText = item.metode || '-';
+    document.getElementById('stJadwal').innerText = item.jadwal || '-';
+
+    const statusText = item.status || 'Menunggu Konfirmasi';
+    const badgeEl = document.getElementById('stStatus');
+    badgeEl.innerText = statusText;
+    badgeEl.className = 'badge ' + getStatusBadgeClass(statusText);
+
+    const stepVerifikasi = document.getElementById('stepVerifikasi');
+    const stepKonfirmasi = document.getElementById('stepKonfirmasi');
+    const infoBox = document.getElementById('statusInfoBox');
+    const infoText = document.getElementById('statusInfoText');
+
+    if (statusText === 'Diterima' || statusText === 'Selesai') {
+      stepVerifikasi.className = 'tracker-step done';
+      stepVerifikasi.querySelector('.tracker-dot').innerHTML = "<i class='bx bx-check'></i>";
+      stepKonfirmasi.className = 'tracker-step done';
+      stepKonfirmasi.querySelector('.tracker-dot').innerHTML = "<i class='bx bx-check'></i>";
+      infoBox.style.background = '#E8F5E9';
+      infoBox.style.borderColor = '#A8C5A0';
+      infoText.innerHTML = "<i class='bx bx-check-circle' style='font-size:18px; flex-shrink:0; margin-top:1px;'></i> Pendaftaranmu sudah diterima oleh pengajar! Silakan tunggu pesan WhatsApp untuk jadwal belajar.";
+    } else if (statusText === 'Ditolak') {
+      stepVerifikasi.className = 'tracker-step rejected';
+      stepVerifikasi.querySelector('.tracker-dot').innerHTML = "<i class='bx bx-x'></i>";
+      stepVerifikasi.querySelector('.tracker-text').innerHTML = 'Ditolak<br>Admin';
+      stepKonfirmasi.className = 'tracker-step';
+      infoBox.style.background = '#FEE2E2';
+      infoBox.style.borderColor = '#FCA5A5';
+      infoText.style.color = '#991B1B';
+      infoText.innerHTML = "<i class='bx bx-error-circle' style='font-size:18px; flex-shrink:0; margin-top:1px;'></i> Maaf, usulan jadwal atau lokasi belum dapat dipenuhi saat ini. Kamu bisa mengajukan program atau jadwal lain.";
+    } else {
+      stepVerifikasi.className = 'tracker-step current';
+      stepVerifikasi.querySelector('.tracker-dot').innerHTML = "<i class='bx bx-loader-circle'></i>";
+      stepKonfirmasi.className = 'tracker-step';
+    }
+
+    const isHomeVisit = item.metode === 'Home visit';
+    const rowJarak = document.getElementById('stRowJarak');
+    const rowTransport = document.getElementById('stRowTransport');
+    const rowTransportTotal = document.getElementById('stRowTransportTotal');
+
+    if (isHomeVisit && item.jarak) {
+      rowJarak.style.display = 'flex';
+      rowTransport.style.display = 'flex';
+      rowTransportTotal.style.display = 'flex';
+      document.getElementById('stJarak').innerText = item.jarak + ' km';
+      document.getElementById('stTransport').innerText = 'Rp ' + (item.biayaTransport || 0).toLocaleString('id-ID');
+      document.getElementById('stRincianTransport').innerText = 'Rp ' + (item.biayaTransport || 0).toLocaleString('id-ID');
+    } else {
+      rowJarak.style.display = 'none';
+      rowTransport.style.display = 'none';
+      rowTransportTotal.style.display = 'none';
+    }
+
+    const hargaLes = item.hargaProgram || getHargaProgram(item.program);
+    const total = isHomeVisit ? (item.totalBiaya || (hargaLes + (item.biayaTransport || 0))) : hargaLes;
+    document.getElementById('stRincianLes').innerText = 'Rp ' + hargaLes.toLocaleString('id-ID');
+    document.getElementById('stTotal').innerText = 'Rp ' + total.toLocaleString('id-ID');
+  }
+
+  window.onload = function() {
+    const params = new URLSearchParams(window.location.search);
+    const targetId = params.get('id') || localStorage.getItem('lastPendaftaranId');
+
+    if (targetId && typeof pantauSatuPendaftaran === 'function') {
+      pantauSatuPendaftaran(targetId, (item) => {
+        if (item) {
+          renderStatusItem(item);
+        } else {
+          const riwayat = JSON.parse(localStorage.getItem('riwayatPendaftaran') || '[]');
+          renderStatusItem(riwayat[riwayat.length - 1] || null);
+        }
+      });
+      return;
+    }
+
+    const riwayat = JSON.parse(localStorage.getItem('riwayatPendaftaran') || '[]');
+    renderStatusItem(riwayat[riwayat.length - 1] || null);
+  };
+</script>
+</body>
+</html>

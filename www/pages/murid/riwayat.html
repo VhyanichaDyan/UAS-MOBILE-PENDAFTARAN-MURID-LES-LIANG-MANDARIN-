@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riwayat Pendaftaran</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+<body>
+<div class="app-container">
+  
+  <div class="dashboard-header">
+    <div>
+      <h1>Riwayat Pendaftaran</h1>
+      <p class="subtitle">Semua pengajuan les yang pernah kamu kirim</p>
+    </div>
+  </div>
+
+  <div class="riwayat-list" id="riwayatList"></div>
+
+  <div class="bottom-nav">
+    <a href="dashboard.html" class="nav-item">
+      <i class='bx bxs-home'></i>
+      <span>Home</span>
+    </a>
+    <a href="katalog.html" class="nav-item">
+      <i class='bx bx-book'></i>
+      <span>Katalog</span>
+    </a>
+    <a href="daftar.html" class="nav-item">
+      <i class='bx bx-edit-alt'></i>
+      <span>Daftar</span>
+    </a>
+    <a href="riwayat.html" class="nav-item active">
+      <i class='bx bx-history'></i>
+      <span>Riwayat</span>
+    </a>
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="../../js/firebase-config.js"></script>
+<script src="../../js/app.js"></script>
+<script>
+  function renderRiwayat(riwayat) {
+    const container = document.getElementById('riwayatList');
+
+    if (!riwayat || riwayat.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <i class='bx bx-time-five'></i>
+          <h3>Belum Ada Riwayat</h3>
+          <p>Kamu belum pernah mengajukan pendaftaran les.</p>
+          <button class="btn btn-primary" style="margin-top:16px;" onclick="window.location.href='daftar.html'">
+            Ajukan Les Pertama
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    let html = '';
+    riwayat.forEach((item) => {
+      const icon = getProgramIcon(item.program);
+      const statusText = item.status || 'Menunggu Konfirmasi';
+      const badgeClass = getStatusBadgeClass(statusText);
+      const itemId = item.id || item.lokalId || '';
+      const clickAttr = itemId ? `onclick="window.location.href='status.html?id=${encodeURIComponent(itemId)}'" style="cursor:pointer;"` : '';
+
+      html += `
+        <div class="riwayat-item" ${clickAttr}>
+          <div class="riwayat-icon"><i class='bx ${icon}'></i></div>
+          <div class="riwayat-info">
+            <h4>${escapeHtml(item.program || 'Program Mandarin')}</h4>
+            <p>${escapeHtml(item.metode || '-')} · ${escapeHtml(item.jadwal || '-')} · ${escapeHtml(item.kelas || 'Privat')}</p>
+            <div class="riwayat-footer">
+              <span class="riwayat-price">Rp ${(item.totalBiaya || item.hargaProgram || 100000).toLocaleString('id-ID')}</span>
+              <span class="badge ${badgeClass}">${escapeHtml(statusText)}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+    container.innerHTML = html;
+  }
+
+  window.onload = function() {
+    const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    if (typeof ambilPendaftaranByEmail === 'function') {
+      ambilPendaftaranByEmail(user.email || '', (data) => {
+        renderRiwayat(data);
+      });
+    } else {
+      const lokal = JSON.parse(localStorage.getItem('riwayatPendaftaran') || '[]').slice().reverse();
+      renderRiwayat(lokal);
+    }
+  };
+</script>
+</body>
+</html>

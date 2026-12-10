@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jadwal Pengajar</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+<body>
+<div class="app-container">
+
+  <div class="page-header">
+    <a href="dashboard.html" class="back-btn"><i class='bx bx-chevron-left'></i></a>
+    <h2>Jadwal Pengajar</h2>
+  </div>
+
+  <div class="content">
+
+    <p class="helper-text" style="margin-bottom: 16px;">
+      Dipakai admin untuk mengecek ketersediaan mengajar.
+    </p>
+
+    <div class="card">
+      <div class="section-title">
+        <i class='bx bx-calendar'></i>
+        <h3>Jadwal Tersedia</h3>
+      </div>
+      <div id="jadwalList"></div>
+    </div>
+
+    <div class="card" id="formEditJadwal" style="display:none;">
+      <div class="section-title">
+        <i class='bx bx-edit'></i>
+        <h3>Edit Jadwal Mengajar</h3>
+      </div>
+      <div id="editJadwalInputs"></div>
+      <button class="btn btn-primary" onclick="simpanEditJadwal()">Simpan Jadwal</button>
+    </div>
+
+    <button class="btn btn-outline" onclick="toggleEditJadwal()">
+      <i class='bx bx-edit'></i> Ubah Jadwal
+    </button>
+
+    <div class="card">
+      <div class="section-title">
+        <div>
+          <i class='bx bx-map'></i>
+          <h3>Lokasi Rumah Pengajar</h3>
+        </div>
+        <span class="badge badge-success">Tersimpan</span>
+      </div>
+      <p class="helper-text" style="margin-top: 12px;">
+        <i class='bx bx-current-location'></i> <span id="koordinatPengajar">-7.5534, 110.7772</span><br>
+        Titik awal untuk menghitung jarak ke rumah murid.
+      </p>
+    </div>
+
+    <button class="btn btn-outline" onclick="updateLokasi()">
+      <i class='bx bx-refresh'></i> Perbarui Lokasi Saya
+    </button>
+
+  </div>
+
+  <div class="bottom-nav">
+    <a href="dashboard.html" class="nav-item">
+      <i class='bx bxs-home'></i>
+      <span>Home</span>
+    </a>
+    <a href="jadwal-pengajar.html" class="nav-item active">
+      <i class='bx bx-calendar'></i>
+      <span>Jadwal</span>
+    </a>
+    <a href="peta.html" class="nav-item">
+      <i class='bx bx-map'></i>
+      <span>Peta</span>
+    </a>
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="../../js/firebase-config.js"></script>
+<script src="../../js/app.js"></script>
+<script>
+  function renderJadwal() {
+    const jadwal = getJadwalPengajarLocal();
+    const listEl = document.getElementById('jadwalList');
+    const editEl = document.getElementById('editJadwalInputs');
+
+    listEl.innerHTML = jadwal.map(item => `
+      <div class="summary-row">
+        <span class="summary-label"><i class='bx bx-time-five'></i> ${escapeHtml(item.hari)}</span>
+        <span class="summary-value">${escapeHtml(item.jam)}</span>
+      </div>
+    `).join('');
+
+    editEl.innerHTML = jadwal.map((item, idx) => `
+      <div class="input-group">
+        <label>${escapeHtml(item.hari)}</label>
+        <input type="text" id="jamEdit_${idx}" value="${escapeHtml(item.jam)}">
+      </div>
+    `).join('');
+  }
+
+  function toggleEditJadwal() {
+    const form = document.getElementById('formEditJadwal');
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+  }
+
+  async function simpanEditJadwal() {
+    const jadwal = getJadwalPengajarLocal();
+    const updated = jadwal.map((item, idx) => {
+      const val = document.getElementById('jamEdit_' + idx).value.trim();
+      return { hari: item.hari, jam: val || item.jam };
+    });
+    await simpanJadwalPengajar(updated);
+    renderJadwal();
+    document.getElementById('formEditJadwal').style.display = 'none';
+    showToast('✅ Jadwal Diperbarui', 'Jadwal mengajar berhasil disimpan.');
+  }
+
+  window.onload = async function() {
+    renderJadwal();
+    let lok = getLokasiPengajar();
+    document.getElementById('koordinatPengajar').innerText = `${lok.lat.toFixed(4)}, ${lok.lng.toFixed(4)}`;
+    if (typeof ambilLokasiPengajarCloud === 'function') {
+      lok = await ambilLokasiPengajarCloud();
+      document.getElementById('koordinatPengajar').innerText = `${lok.lat.toFixed(4)}, ${lok.lng.toFixed(4)}`;
+    }
+  };
+
+  function updateLokasi() {
+    if (!navigator.geolocation) {
+      showToast('⚠️ Tidak Didukung', 'Browser tidak mendukung fitur lokasi.');
+      return;
+    }
+    showToast('📍 Memproses', 'Sedang mengambil lokasi terbaru...');
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = parseFloat(pos.coords.latitude.toFixed(4));
+        const lng = parseFloat(pos.coords.longitude.toFixed(4));
+        await simpanLokasiPengajar(lat, lng);
+        document.getElementById('koordinatPengajar').innerText = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+        showToast('✅ Lokasi Diperbarui', 'Koordinat tersimpan: ' + lat + ', ' + lng);
+      },
+      () => showToast('❌ Gagal', 'Tidak bisa mendapatkan lokasi.'),
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+</script>
+</body>
+</html>
