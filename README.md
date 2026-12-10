@@ -8,17 +8,17 @@ Aplikasi ini memiliki beberapa fitur utama, meliputi:
 
 1. Pendaftaran murid baru secara online.
    
-2.Pengisian formulir data calon murid.
+2. Pengisian formulir data calon murid.
 
-3.Validasi kelengkapan formulir pendaftaran.
+3. Validasi kelengkapan formulir pendaftaran.
 
-4.Penyimpanan data pendaftaran ke Firebase.
+4. Penyimpanan data pendaftaran ke Firebase.
 
-5.Dashboard pengajar untuk mengelola data pendaftar.
+5. Dashboard pengajar untuk mengelola data pendaftar.
 
-6.Pengelolaan status pendaftaran (diterima atau ditolak).
+6. Pengelolaan status pendaftaran (diterima atau ditolak).
 
-7.Pembaruan status pendaftaran secara real-time.
+7. Pembaruan status pendaftaran secara real-time.
 
 **Identitas Mahasiswa**
 
